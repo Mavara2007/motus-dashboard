@@ -1,0 +1,9 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P755#543:15.1 M.87505,87505,Black-billed Cuckoo,FALSE,Bayfield North,241,2,2025-06-16 20:53:28,2025-06-16 21:23:40,"1,2,3,4",-49.1,11.5
+P755#540:15.1 M.87502,87502,Black-billed Cuckoo,FALSE,Bayfield North,261,4,2025-06-16 20:53:33,2025-06-21 04:39:31,"1,2,3,4",-50.9,12.2
+P788#636:15.1 M.88748,88748,Wood Thrush,FALSE,Bayfield North,37,1,2025-06-17 15:03:14,2025-06-17 15:06:16,"2,3,4",-42.1,15
+P800#707:15.1 M.88819,88819,Wood Thrush,FALSE,Bayfield North,24,1,2025-06-17 15:10:47,2025-06-17 15:13:48,"2,3,4",-44,12.1
+P800#701:15.1 M.88813,88813,Wood Thrush,FALSE,Bayfield North,22,1,2025-06-17 15:11:02,2025-06-17 15:13:48,"2,3,4",-43.9,12.2
+P755#545:15.1 M.87507,87507,Black-billed Cuckoo,FALSE,Bayfield North,11,1,2025-06-20 03:12:57,2025-06-20 03:13:57,"1,2,3,4",-47,13.6
+P755#544:15.1 M.87506,87506,Black-billed Cuckoo,FALSE,Bayfield North,15,1,2025-07-09 03:24:19,2025-07-09 03:28:51,"3,4",-50.3,8.3
+P1013#546:15.1 M.87508,87508,Brown Thrasher,FALSE,Bayfield North,6,1,2026-04-23 05:49:25,2026-04-23 05:51:10,4,-49.8,7.5

@@ -1,0 +1,2 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P354#730:12.7 M.98998,98998,Northern Saw-whet Owl,FALSE,LongMileLookout,32,1,2026-04-15 03:36:24,2026-04-15 03:39:47,"1,2,3,4",-41.8,13.1

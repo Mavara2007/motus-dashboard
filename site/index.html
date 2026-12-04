@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motus deployment timelines</title>
+<link rel="stylesheet" href="js/theme.css">
+<script src="js/d3.min.js"></script><script src="js/shim.js"></script><script src="js/data.js"></script>
+</head><body>
+<style>
+.mt { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.mt-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.mt-sub { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-caption); }
+.mt-take { margin: var(--cds-gap-sm) 0 0; max-width: 70ch; }
+.mt-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.mt-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.mt-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.mt-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.mt-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.mt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.mt-kpi .mt-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mt-kpi .mt-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.mt-kpi .mt-kpi-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+.mt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+.mt-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.mt-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.mt-map { position: relative; min-height: 420px; }
+.mt-chart { position: relative; min-height: 120px; }
+.mt-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+.mt-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.mt-sw-ok { background: var(--color-ok); } .mt-sw-warn { background: var(--color-warn); } .mt-sw-bad { background: var(--color-bad); }
+.mt-sw-none { background: transparent; border: 1.5px solid var(--color-fg-muted); box-sizing: border-box; }
+.mt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-md); margin: var(--cds-gap-md) 0 0; }
+.mt-facts div { min-width: 0; }
+.mt-facts dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mt-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.mt-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+.mt-chip.ok { color: var(--color-ok); border-color: var(--color-ok); }
+.mt-chip.warn { color: var(--color-warn); border-color: var(--color-warn); }
+.mt-chip.bad { color: var(--color-bad); border-color: var(--color-bad); }
+.mt-notes { white-space: pre-wrap; margin: var(--cds-gap-sm) 0 0; }
+.mt-tablewrap { overflow: auto; max-height: 440px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.mt-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.mt-table th, .mt-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.mt-table td.mt-wrap { white-space: normal; min-width: 220px; max-width: 420px; }
+.mt-table th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); cursor: pointer; z-index: 1; }
+.mt-table td.r, .mt-table th.r { text-align: right; }
+.mt-table tbody tr.mt-click { cursor: pointer; }
+.mt-table tbody tr.mt-click:hover { background: var(--color-bg); }
+.mt-table tbody tr.mt-sel { background: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
+.mt-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md); }
+.mt-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 5; line-height: 1.4; }
+.mt-tip b { font-weight: var(--cds-font-weight-medium); }
+.mt-svg text { font-size: 11px; fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+.mt-svg .mt-axis text { fill: var(--cds-text-secondary); font-size: 11px; }
+.mt-svg .mt-axis path, .mt-svg .mt-axis line { stroke: var(--cds-chart-axis); }
+.mt-svg .mt-grid line { stroke: var(--cds-chart-grid); }
+.mt-svg .mt-rowlabel { cursor: pointer; }
+.mt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-lg); }
+.mt-bars { position: relative; min-height: 60px; }
+.mt-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mt-foot summary { cursor: pointer; }
+.mt-foot li { margin: 4px 0; }
+.mt-raw-sum { margin: 0 0 var(--cds-gap-sm); max-width: 80ch; }
+.mt-kinds { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); margin-bottom: var(--cds-gap-sm); }
+.mt-kind { background: transparent; color: var(--color-fg); cursor: pointer; font-family: inherit; }
+.mt-kind.mt-on { background: var(--color-fg); color: var(--color-panel); border-color: var(--color-fg); }
+.mt-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--cds-gap-sm); max-height: 560px; overflow: auto; }
+.mt-photo { margin: 0; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; cursor: zoom-in; background: var(--color-bg); }
+.mt-photo img { display: block; width: 100%; height: 120px; object-fit: cover; }
+.mt-photo figcaption { font-size: var(--cds-font-size-caption); padding: 4px 6px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-photo figcaption b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.mt-lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 8px; }
+.mt-lightbox[hidden] { display: none; }
+.mt-lightbox img { max-width: 100%; max-height: calc(100% - 70px); object-fit: contain; border-radius: var(--cds-radius); background: #fff; }
+.mt-lbcap { color: #fff; font-size: var(--cds-font-size-caption); max-width: 90ch; text-align: center; overflow-wrap: anywhere; }
+.mt-lbclose { align-self: flex-end; background: #fff; color: #111; border: 0; border-radius: var(--cds-radius); padding: 4px 10px; cursor: pointer; font-family: inherit; }
+@media print { .mt-tablewrap { max-height: none; overflow: visible; } .mt-gallery { max-height: none; overflow: visible; } }
+</style>
+
+<div class="mt">
+  <header id="top">
+    <h1 class="mt-title">Motus station dashboard</h1>
+    <p class="mt-sub">Illinois Motus Network (#354), northern Wisconsin (#934), Yucatán Peninsula stations of #520, and Oaxaca (#1215) · receiver deployments, antenna activity, tag detections and field visits</p>
+    <div class="mt-controls" style="margin-top: var(--cds-gap-sm)"><label>Network <select class="dash-select" id="mt-network" aria-label="Network">
+      <option value="all">All networks</option>
+      <option value="Illinois (354)">Illinois (#354)</option>
+      <option value="Northern Wisconsin (934)">Northern Wisconsin (#934)</option>
+      <option value="Yucatán Peninsula (520)">Yucatán Peninsula (#520)</option>
+      <option value="Oaxaca, Mexico (1215)">Oaxaca, Mexico (#1215)</option>
+    </select></label></div>
+    <p class="mt-take" data-read lang="en"><span class="mt-num" data-draw="kpi" data-key="active" data-source="network_kpis" data-field="active">—</span> of <span class="mt-num" data-draw="kpi" data-key="total" data-source="network_kpis" data-field="total">—</span> registered stations in <span data-draw="kpi" data-key="network" data-source="network_kpis" data-field="network">—</span> are active. The newest data on Motus came from <span data-draw="kpi" data-key="newest_station" data-source="network_kpis" data-field="newest_station">—</span> on <span data-draw="kpi" data-key="newest" data-source="network_kpis" data-field="newest">—</span>, and <span class="mt-num" data-draw="kpi" data-key="silent90" data-source="network_kpis" data-field="silent90">—</span> active stations have sent nothing in more than 90 days.</p>
+  </header>
+
+  <section class="mt-kpis" id="kpis">
+    <div class="mt-card mt-kpi" id="kpi-active">
+      <div class="mt-kpi-label">Active stations</div>
+      <div class="mt-kpi-value" data-draw="kpi" data-key="active" data-source="network_kpis" data-field="active">—</div>
+      <div class="mt-kpi-foot">of <span data-draw="kpi" data-key="total" data-source="network_kpis" data-field="total">—</span> stations registered</div>
+    </div>
+    <div class="mt-card mt-kpi" id="kpi-animals">
+      <div class="mt-kpi-label">Tagged animals detected</div>
+      <div class="mt-kpi-value" data-draw="kpi" data-key="animals" data-source="network_kpis" data-field="animals">—</div>
+      <div class="mt-kpi-foot">All years, test tags excluded</div>
+    </div>
+    <div class="mt-card mt-kpi" id="kpi-species">
+      <div class="mt-kpi-label">Species detected</div>
+      <div class="mt-kpi-value" data-draw="kpi" data-key="species" data-source="network_kpis" data-field="species">—</div>
+      <div class="mt-kpi-foot">Birds and bats, all years</div>
+    </div>
+    <div class="mt-card mt-kpi" id="kpi-silent">
+      <div class="mt-kpi-label">Active but silent &gt; 90 days</div>
+      <div class="mt-kpi-value" data-draw="kpi" data-key="silent90" data-source="network_kpis" data-field="silent90">—</div>
+      <div class="mt-kpi-foot">Days since last data reached Motus</div>
+    </div>
+  </section>
+
+  <section class="mt-split" id="overview">
+    <div class="mt-card" id="station-map">
+      <div class="mt-head">
+        <h2>Station map</h2>
+        <div class="mt-controls">
+          <label>Show <select class="dash-select" id="mt-status" aria-label="Station status">
+            <option value="all">All stations</option>
+            <option value="Active">Active only</option>
+            <option value="Inactive">Inactive only</option>
+          </select></label>
+        </div>
+      </div>
+      <p class="mt-note">Dot color is time since the station's last data reached Motus; dot size is the number of tagged animals detected. Click a station to see its details.</p>
+      <div class="mt-map" data-draw="map" data-source="stations station_freshness basemap"></div>
+      <div class="mt-legend">
+        <span><i class="mt-sw-ok"></i>Data in last 30 days</span>
+        <span><i class="mt-sw-warn"></i>31–90 days</span>
+        <span><i class="mt-sw-bad"></i>Over 90 days</span>
+        <span><i class="mt-sw-none"></i>Inactive or no data yet</span>
+      </div>
+    </div>
+
+    <div class="mt-card" id="station-detail">
+      <div class="mt-head">
+        <h2>Selected station</h2>
+        <select class="dash-select" data-draw="station-pick" aria-label="Choose a station" data-source="stations"></select>
+      </div>
+      <div><span class="mt-title" style="font-size: var(--cds-font-size-heading)" data-draw="fact" data-key="station">—</span> <span data-draw="fresh-chip"></span></div>
+      <dl class="mt-facts">
+        <div><dt>Motus station ID</dt><dd data-draw="fact" data-key="station_id">—</dd></div>
+        <div><dt>Status</dt><dd data-draw="fact" data-key="status">—</dd></div>
+        <div><dt>Region</dt><dd data-draw="fact" data-key="region">—</dd></div>
+        <div><dt>Location</dt><dd data-draw="fact" data-key="latlon">—</dd></div>
+        <div><dt>Receiver</dt><dd data-draw="fact" data-key="receiver_type">—</dd></div>
+        <div><dt>Receiver serial</dt><dd data-draw="fact" data-key="receiver_serial">—</dd></div>
+        <div><dt>Antennas</dt><dd data-draw="fact" data-key="antennas">—</dd></div>
+        <div><dt>Station deployed</dt><dd data-draw="fact" data-key="deployed">—</dd></div>
+        <div><dt>Last data on Motus</dt><dd data-draw="fact" data-key="last_data">—</dd></div>
+        <div><dt>Last tag detection</dt><dd data-draw="fact" data-key="last_tag_detection">—</dd></div>
+        <div><dt>Animals detected</dt><dd data-draw="fact" data-key="animals_detected">—</dd></div>
+        <div><dt>Species detected</dt><dd data-draw="fact" data-key="species_detected">—</dd></div>
+        <div><dt>Last field visit</dt><dd data-draw="fact" data-key="last_visit">—</dd></div>
+        <div><dt>Visited by</dt><dd data-draw="fact" data-key="last_checker">—</dd></div>
+        <div><dt>Power</dt><dd data-draw="fact" data-key="power">—</dd></div>
+        <div><dt>Test transmitter</dt><dd data-draw="fact" data-key="test_tx">—</dd></div>
+      </dl>
+      <h3>Latest field notes</h3>
+      <p class="mt-notes" data-draw="fact" data-key="field_notes">—</p>
+      <h3>To do / optimization</h3>
+      <p class="mt-notes" data-draw="fact" data-key="optimization">—</p>
+    </div>
+  </section>
+
+  <section class="mt-card" id="diagnostics">
+    <div class="mt-head">
+      <h2>Station diagnostics — <span data-draw="fact" data-key="station">—</span></h2>
+      <div class="mt-controls"><label>Show gaps of <select class="dash-select" id="mt-gapmin" aria-label="Shortest gap to show">
+        <option value="2">2+ days</option>
+        <option value="7">7+ days</option>
+        <option value="30">30+ days</option>
+      </select></label></div>
+    </div>
+    <p class="mt-raw-sum" data-read lang="en">Last raw data on the shared drive: <b data-draw="diag-fact" data-key="last_raw">—</b>. Last data on Motus: <b data-draw="diag-fact" data-key="last_motus">—</b>. <b class="mt-num" data-draw="diag-fact" data-key="raw_only_days">—</b> days have raw data that is not on Motus, <b class="mt-num" data-draw="diag-fact" data-key="raw_days_after_motus">—</b> of them after Motus's last day. Longest gap: <b class="mt-num" data-draw="diag-fact" data-key="longest_gap">—</b> days; <b class="mt-num" data-draw="diag-fact" data-key="gap_days_365">—</b> days missing in the past year. <b class="mt-num" data-draw="diag-fact" data-key="visits">—</b> logged field visits, the last on <b data-draw="diag-fact" data-key="last_visit">—</b>.</p>
+    <p class="mt-note">"Data received" combines both sources day by day, with one color each for days that Motus has processed, days only in your raw files (not yet uploaded, or not processed by Motus), and days only on Motus (no raw file for that day on the shared drive). Gaps are runs of 2 or more days with no data from either source; pale red means the station is still silent, which can just mean its newest data hasn't been downloaded yet. Dashed lines mark a change of receiver. Hover over any bar for dates.</p>
+    <div class="mt-legend" data-draw="diag-legend"></div>
+    <div class="mt-chart" data-draw="diag-chart" data-source="coverage gaps port_outages deployments visits"></div>
+    <div class="mt-cols" style="margin-top: var(--cds-gap-md)">
+      <div>
+        <h3>Data gaps</h3>
+        <div class="mt-tablewrap" style="max-height: 300px">
+          <table class="mt-table" data-source="gaps" data-row-key="station_id,start">
+            <thead><tr><th data-field="start">From</th><th data-field="end">To</th><th data-field="days" class="r">Days</th><th data-field="kind">Type</th><th data-field="resumed">Data resumed</th><th data-field="visit_after">Visit around restart</th></tr></thead>
+            <tbody data-draw="gap-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>Ports silent while others worked (3+ days, longest first)</h3>
+        <div class="mt-tablewrap" style="max-height: 300px">
+          <table class="mt-table" data-source="port_outages" data-row-key="station_id,port,start">
+            <thead><tr><th data-field="port">Port</th><th data-field="start">From</th><th data-field="end">To</th><th data-field="days" class="r">Days</th><th data-field="source">Based on</th></tr></thead>
+            <tbody data-draw="outage-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-card" id="antenna-activity">
+    <h2>Antenna activity and deployment timeline — <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">Each bar is a stretch of days when that receiver port logged radio pulses on Motus (gaps of 3 days or less are joined); darker bars mean more pulses per day. The top band shows which receiver was deployed, and ticks mark field visits from the maintenance log.</p>
+    <div class="mt-chart" data-draw="antenna-chart" data-source="antenna deployments visits"></div>
+  </section>
+
+  <section class="mt-card" id="raw-data">
+    <h2>Raw receiver data — <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">Built from the raw SensorGnome and Sigma Eight files on the shared drive by the R timeline pipeline, so it includes data that never reached Motus. Each cell is one week on one port; darker means more of the week's 168 hours had radio pulses. The top band shows the receiver registered on Motus at the time.</p>
+    <p class="mt-raw-sum" data-read lang="en">Raw files cover <b data-draw="raw-fact" data-key="first_raw" data-source="raw_station_summary" data-field="first_raw">—</b> to <b data-draw="raw-fact" data-key="last_raw" data-source="raw_station_summary" data-field="last_raw">—</b>, with pulses in <b class="mt-num" data-draw="raw-fact" data-key="weeks_with_data" data-source="raw_station_summary" data-field="weeks_with_data">—</b> weeks on <span data-draw="raw-fact" data-key="ports" data-source="raw_station_summary" data-field="ports">—</span>.</p>
+    <div class="mt-chart" data-draw="raw-activity" data-source="raw_weekly raw_runs deployments"></div>
+    <details class="mt-foot" id="raw-files"><summary>Pipeline output files used for this station</summary><ul data-draw="raw-src" data-source="raw_sources"></ul></details>
+  </section>
+
+  <section class="mt-card" id="noise-profile">
+    <h2>Tower noise profile — <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">Median noise floor on each port by hour of day, measured on the station's test beacon bursts (tower_noise_profile.R). A port whose line climbs at certain hours is picking up local interference then.</p>
+    <div class="mt-chart" data-draw="noise-chart" data-source="noise_profile"></div>
+    <div class="mt-tablewrap" style="margin-top: var(--cds-gap-md)">
+      <table class="mt-table" data-source="noise_summary" data-row-key="station_id,source,port">
+        <thead><tr><th data-field="port">Port</th><th data-field="noise_median" class="r">Median noise (dB)</th><th data-field="noise_p05" class="r">5th–95th percentile</th><th data-field="snr_median" class="r">Beacon SNR (dB)</th><th data-field="loudest_hour" class="r">Loudest hour</th><th data-field="rise_db" class="r">Rise at loudest hour (dB)</th><th data-field="bursts" class="r">Beacon bursts</th><th data-field="first">Period (UTC)</th></tr></thead>
+        <tbody data-draw="noise-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-cols" id="station-lists">
+    <div class="mt-card" id="species-summary">
+      <h2>Species detected at this station</h2>
+      <p class="mt-note">Tagged animals per species, test tags excluded.</p>
+      <div class="mt-bars" data-draw="species-bars" data-source="station_species"></div>
+    </div>
+    <div class="mt-card" id="antenna-hardware">
+      <h2>Antenna setup</h2>
+      <p class="mt-note">Ports registered on Motus for the current receiver deployment.</p>
+      <div class="mt-tablewrap">
+        <table class="mt-table" data-source="antenna_hw" data-row-key="station_id,port">
+          <thead><tr><th data-field="port">Port</th><th data-field="antenna_type">Antenna</th><th data-field="bearing" class="r">Bearing (°)</th><th data-field="height_m" class="r">Height (m)</th><th data-field="freq" class="r">Frequency (MHz)</th></tr></thead>
+          <tbody data-draw="hw-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-card" id="tags-detected">
+    <div class="mt-head">
+      <h2>Tags detected at <span data-draw="fact" data-key="station">—</span></h2>
+      <div class="mt-controls">
+        <input type="search" id="mt-tagsearch" placeholder="Filter by species or tag" aria-label="Filter tags" style="padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);">
+        <label><input type="checkbox" id="mt-showtest"> Include test tags</label>
+      </div>
+    </div>
+    <p class="mt-note">One row per tag. Hours detected adds up the stopover time of every visit to this station; click a column header to sort.</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table" id="tags-table" data-source="tags" data-row-key="station_id,tag">
+        <thead><tr>
+          <th data-field="species" data-sort="species">Species</th>
+          <th data-field="tag" data-sort="tag">Tag deployment</th>
+          <th data-field="tag_project" data-sort="tag_project">Tag project</th>
+          <th data-field="first_detected" data-sort="first_detected">First detected (UTC)</th>
+          <th data-field="last_detected" data-sort="last_detected">Last detected (UTC)</th>
+          <th data-field="visits" data-sort="visits" class="r">Visits</th>
+          <th data-field="hours_detected" data-sort="hours_detected" class="r">Hours detected</th>
+        </tr></thead>
+        <tbody data-draw="tag-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-card" id="raw-tags">
+    <h2>Tags in the raw data at <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">From the pipeline's tag detection summaries, matched against the Motus tag list; test beacons left out. Only stations that have been run through the tag step appear here. Click a column header to sort.</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table" id="raw-tags-table" data-source="raw_tags" data-row-key="station_id,source,tag_id">
+        <thead><tr>
+          <th data-field="species" data-sort="species">Species</th>
+          <th data-field="tag" data-sort="tag">Tag</th>
+          <th data-field="source" data-sort="source">Receiver run</th>
+          <th data-field="first" data-sort="first">First (UTC)</th>
+          <th data-field="last" data-sort="last">Last (UTC)</th>
+          <th data-field="hours" data-sort="hours" class="r">Hours detected</th>
+          <th data-field="bursts" data-sort="bursts" class="r">Bursts</th>
+          <th data-field="antennas" data-sort="antennas">Ports</th>
+          <th data-field="median_snr" data-sort="median_snr" class="r">Median SNR</th>
+        </tr></thead>
+        <tbody data-draw="raw-tag-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-card" id="field-visits">
+    <h2>Field visit log — <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">From the Illinois and Mexico Motus master metadata workbooks.</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table" data-source="visits" data-row-key="visit_id">
+        <thead><tr><th data-field="date">Date</th><th data-field="checker">Checked by</th><th data-field="receiver_id">Receiver</th><th data-field="swr">SWR by port</th><th data-field="impedance">Impedance (Ω)</th><th data-field="notes">Notes</th><th data-field="optimization">Optimization</th></tr></thead>
+        <tbody data-draw="visit-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-card" id="photos">
+    <h2>Photos and screenshots — <span data-draw="fact" data-key="station">—</span></h2>
+    <p class="mt-note">From each tower's folder on the shared drive (MOTUS TOWERS) and the Tower Pictures folder, shrunk for the web. Click one to enlarge it.</p>
+    <div class="mt-kinds" data-draw="photo-kinds" data-source="photos"></div>
+    <div data-draw="photo-gallery" data-source="photos"></div>
+  </section>
+
+  <section class="mt-card" id="network-diagnostics">
+    <h2>Diagnostics — all stations</h2>
+    <p class="mt-note">Raw-only days are days in your raw files that Motus doesn't have. Gap days count runs of 2 or more days with no data from either source. "Silent now" is days since the last data from either source, for active stations. Click a row to select a station; click a column header to sort.</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table" id="diag-table" data-source="station_diag" data-row-key="station_id">
+        <thead><tr>
+          <th data-sort="station">Station</th>
+          <th data-sort="status">Status</th>
+          <th data-field="last_raw" data-sort="last_raw">Last raw data</th>
+          <th data-field="last_motus" data-sort="last_motus">Last on Motus</th>
+          <th data-field="raw_only_days" data-sort="raw_only_days" class="r">Raw-only days</th>
+          <th data-field="raw_days_after_motus" data-sort="raw_days_after_motus" class="r">Raw days after Motus's last</th>
+          <th data-field="longest_gap" data-sort="longest_gap" class="r">Longest gap (days)</th>
+          <th data-field="gap_days_365" data-sort="gap_days_365" class="r">Gap days, past year</th>
+          <th data-field="ongoing_gap" data-sort="ongoing_gap" class="r">Silent now (days)</th>
+          <th data-field="port_outages" data-sort="port_outages" class="r">Port outages</th>
+          <th data-field="last_visit" data-sort="last_visit">Last field visit</th>
+        </tr></thead>
+        <tbody data-draw="diag-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-card" id="network-timeline">
+    <h2>Deployment timeline — all stations</h2>
+    <p class="mt-note">Bars are receiver deployments registered on Motus, colored by receiver type. The dot marks the last data received; ticks are logged field visits. Click a station name to select it.</p>
+    <div class="mt-legend" data-draw="gantt-legend"></div>
+    <div class="mt-chart" data-draw="gantt" data-source="stations deployments station_freshness visits"></div>
+  </section>
+
+  <section class="mt-card" id="all-stations">
+    <h2>All stations</h2>
+    <p class="mt-note">Click a row to select a station. Click a column header to sort.</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table" id="stations-table" data-source="stations" data-row-key="station_id">
+        <thead><tr>
+          <th data-field="station" data-sort="station">Station</th>
+          <th data-field="network" data-sort="network">Network</th>
+          <th data-field="region" data-sort="region">Region</th>
+          <th data-field="status" data-sort="status">Status</th>
+          <th data-field="receiver_type" data-sort="receiver_type">Receiver</th>
+          <th data-field="antennas" data-sort="antennas" class="r">Antennas</th>
+          <th data-field="deployed" data-sort="deployed">Deployed</th>
+          <th data-field="last_data" data-sort="last_data">Last data</th>
+          <th data-source="station_freshness" data-field="days_since_data" data-sort="days_since_data" class="r">Days since data</th>
+          <th data-field="animals_detected" data-sort="animals_detected" class="r">Animals</th>
+          <th data-field="species_detected" data-sort="species_detected" class="r">Species</th>
+          <th data-field="last_visit" data-sort="last_visit">Last field visit</th>
+        </tr></thead>
+        <tbody data-draw="station-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="mt-foot" id="about-data">
+    <summary>About this data</summary>
+    <ul>
+      <li>Station locations, receiver deployments, antenna setups, daily antenna pulse counts and tag detections come from the public Motus dashboard (motus.org/dashboard) for projects #354, #934 and #1215, plus the #520 stations in Yucatán and Quintana Roo, copied on Dec 2, 2026. Motus was showing a notice about data-processing backlogs that day, so recent uploads may be missing.</li>
+      <li>Tag detections are Motus "visits": a run of detections of one tag at one station. Hours detected is the sum of those stopover durations. Counts of animals and species leave out test tags and tags with no species.</li>
+      <li>Antenna activity shows the days on which each port logged pulses in Motus's daily summaries; "Receiver" is the receiver's own on-air record. Sigma Eight data that was never uploaded to Motus will not appear.</li>
+      <li>Field visits, notes, power, test transmitters and the to-do list come from the Illinois and Mexico Motus master metadata workbooks. Wisconsin and Yucatán stations have no field log yet.</li>
+      <li>Raw receiver data, tag summaries from raw files and noise profiles come from the R pipeline's outputs in MOTUS Timelines on the shared drive, as of Dec 4, 2026. Where a station had several versions of a file, every hour from every version was kept once, taking the larger pulse count. Hours stamped before 2020 (receivers with no clock fix) were left out. Fort Hood, Fort Cavazos, Kankakee Sands and Homer Lake outputs have no matching station here and are not shown.</li>
+      <li>Photos are the images in the tower folders, sorted into site photos, field checklists, receiver status screens and plots by folder and file name. Duplicate copies of the same image are shown once.</li>
+    </ul>
+  </details>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/raw.js"></script>
+<script src="js/diag.js"></script>
+
+</body></html>

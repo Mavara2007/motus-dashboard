@@ -1,0 +1,4 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P787#152:15.1 M.93387,93387,Wood Thrush,FALSE,Kennekuk2,357941,825,2026-08-19 15:41:27,2026-09-25 11:32:22,"1,2,4,5,6",-48.1,14.6
+P793#519:15.7 M.95620,95620,Wood Thrush,FALSE,Kennekuk2,3,1,2026-08-31 22:06:46,2026-08-31 22:08:21,4,-49.1,8.2
+P1013#688:12.7 M.102611,102611,Brown Thrasher,FALSE,Kennekuk2,28,1,2026-09-25 03:42:17,2026-09-25 03:47:09,"1,2,5,6",-53.1,9.8
