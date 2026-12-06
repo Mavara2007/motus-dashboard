@@ -1,0 +1,2 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+TestBeacon#732:5.0,,,TRUE,Prairie du Long,37795,94,2026-11-13 23:28:04,2026-11-20 15:16:53,"1,2,3,4",-34.1,19.7

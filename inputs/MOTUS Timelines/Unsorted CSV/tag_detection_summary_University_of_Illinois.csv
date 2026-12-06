@@ -1,0 +1,12 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P935#676:7.1 M.99842,99842,Ovenbird,FALSE,University of Illinois,20,1,2025-10-09 01:16:55,2025-10-09 01:21:11,2,-46.8,9.5
+P354#722:12.7 M.98990,98990,Northern Saw-whet Owl,FALSE,University of Illinois,3,1,2025-11-19 03:45:43,2025-11-19 03:46:08,1,-47,9.6
+P935#611:6.7 M.103719,103719,Swainson's Thrush,FALSE,University of Illinois,3,1,2026-04-29 06:57:57,2026-04-29 06:58:51,1,-54.9,7.8
+P787#365:15.1 M.95171,95171,Wood Thrush,FALSE,University of Illinois,4,1,2026-04-29 08:51:10,2026-04-29 08:52:40,1,-55.6,7.4
+P883#274:15.7 M.90244,90244,Wood Thrush,FALSE,University of Illinois,3,1,2026-05-08 05:20:49,2026-05-08 05:21:52,"1,2",-49.1,7.8
+P935#608:6.7 M.103716,103716,Swainson's Thrush,FALSE,University of Illinois,12,1,2026-05-09 04:39:01,2026-05-09 04:40:55,1,-54.7,8.2
+P787#535.1:15.1 M.87497,87497,Wood Thrush,FALSE,University of Illinois,9,2,2026-05-14 03:59:07,2026-05-14 04:01:53,1,-49.7,12.9
+P935#558:6.7 M.103918,103918,Gray-cheeked Thrush,FALSE,University of Illinois,14,1,2026-05-23 02:38:07,2026-05-23 02:42:08,1,-55.4,7.4
+P1013#539:15.1 M.87501,87501,Brown Thrasher,FALSE,University of Illinois,2710,97,2026-05-26 10:31:49,2026-09-14 03:13:51,"1,2,3,4",-53.6,9.3
+P935#562:6.7 M.103922,103922,Swainson's Thrush,FALSE,University of Illinois,31,1,2026-09-28 06:44:43,2026-09-28 06:49:24,4,-51.6,12
+P787#139:15.1 M.93374,93374,Wood Thrush,FALSE,University of Illinois,3,1,2026-10-05 01:46:02,2026-10-05 01:46:48,1,-49.8,7.3

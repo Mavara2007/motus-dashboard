@@ -194,6 +194,12 @@ PLOT = {'AllertonSouth': '15496', 'Banner': '10576', 'BohbrinkWoods': '14081', '
  'Kennekuk6': '12899', 'LakePetite': '15401', 'Mudd': '15497', 'PeabodyRiverKing': '14080', 'Phillips Tract': '15483', "Reinert's Rest": '13381',
  'SanMateoYetla': '13767', 'SandBluff': '12911', 'SiloamSprings': '15519', 'SpunkyBottoms': '15518', 'TenMileCreek': '14083', 'Warren': '13830',
  'WayneFizgerrell': '14082', 'Woodford': '15520'}
+# Individual pictures outside the tower folders: file name (without extension) -> (station ID, kind)
+EXTRA = {'PhillipsTract_20260922': ('15483', 'Site photo'),
+         'phillips_tract_towers': ('15483', 'Site photo'),
+         'SG-6EEERPI3D9AB-2025 Illinois Motus, Phillips Tract': ('15483', 'Motus diagnostic plot'),
+         'SG-1614BBBK1807-2024 Illinois Motus, Illinois Ozarks': ('13937', 'Motus diagnostic plot'),
+         'SG-436FRPI3188D-2024 Illinois Motus, Illinois Ozarks': ('13937', 'Motus diagnostic plot')}
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'photos')); os.makedirs(os.path.join(OUT, 'js'))
 photos = []; seen = set()
@@ -206,7 +212,9 @@ for r in prow:
     path = os.path.join(INP, *parts)
     if not os.path.exists(path) or 'Washington DC' in p: continue
     sid = None
-    if 'Tower Pictures' in p:
+    if base in EXTRA:
+        sid, kind = EXTRA[base]
+    elif 'Tower Pictures' in p:
         key = re.sub(r'\s*\(\d+\)$|\d+$', '', base).strip()
         sid = PICS.get(base) or PICS.get(key); kind = 'Site photo'
     elif 'Motus Diagnostic Plots' in p:
@@ -221,10 +229,13 @@ for r in prow:
         if re.search(r'checklist|datasheet|form ', low) or re.search(r'(Banner-West|Banner-East|Chautauqua)_\d+-\d+-22|LongMile_2026|ParadiseLake_2026|IllinoisBeach_20211023', p): kind = 'Field checklist'
         elif 'flyby' in low: kind = 'Flyby plot'
         elif re.search(r'voltage|/DIAG/|Sand Bluff\.jpg', p): kind = 'Voltage plot'
-        elif re.search(r'SG-1614|SG-436F.*2024|SEI_A_|SG-FCCF', p): kind = 'Motus diagnostic plot'
+        elif re.search(r'SG-[0-9A-F]{4}\w+-20\d\d .*Motus|SEI_A_', p): kind = 'Motus diagnostic plot'
         elif base.startswith('20210517'): kind = 'Site photo'
         else: kind = 'Receiver status screen'
     if not sid: continue
+    # screenshots of the receiver's web interface are not shown
+    # only actual photos are shown (no receiver screenshots, plots or checklists)
+    if kind != 'Site photo' or re.search(r'screenshot|screen shot', p, re.I): continue
     try:
         im = Image.open(path); im.thumbnail((1200, 1200)); im = im.convert('RGB')
     except Exception:
