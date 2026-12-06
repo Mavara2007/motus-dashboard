@@ -1,0 +1,3 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P791#390:15.7 M.95492,95492,Wood Thrush,FALSE,Illinois Ozarks,12,1,2026-04-27 06:26:49,2026-04-27 06:29:42,"1,2,3",-68.2,12.3
+P790#434:15.7 M.95536,95536,Wood Thrush,FALSE,Illinois Ozarks,4,1,2026-10-03 05:55:20,2026-10-03 05:56:55,3,-74.4,7.2

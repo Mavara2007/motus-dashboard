@@ -37,7 +37,7 @@ MAP = [
  (r'Chain_O_Lakes', '10486'), (r'Chautauqua', '12004'), (r'Council_Hill', '13579'),
  (r'Dixon_North', '10470'), (r'Dixon_Central', '10573'), (r'Dixon_South', '10574'),
  (r'HartmanLydon', '13539'), (r'Illinois_Beach', '10471'),
- (r'Illinois_Ozarks', '13937'), (r'Illinois_Raptor_Center', '15335'),
+ (r'Illinois_Ozarks|Ozarks_SG', '13937'), (r'Illinois_Raptor_Center', '15335'),
  (r'Jubilee_College', '16118'), (r'Jubilee_Farm', '13790'), (r'Kanella_Ranshaw', '14084'),
  (r'Kennekuk_?1', '12894'), (r'Kennekuk_?2', '12896'), (r'Kennekuk_?3', '12895'),
  (r'Kennekuk_?4', '12897'), (r'Kennekuk_?5', '12898'), (r'Kennekuk_?6', '12899'),
@@ -133,11 +133,17 @@ for f in sorted(glob.glob(TL + '/**/tag_detection_summary_*.csv', recursive=True
             s = sid_for(f)
             if s in (None, '??'): continue
         if s == 'BAYN': s = '15591'
-        tags[(s, r['station'], r['tagID'])] = {
+        k = (s, r['station'], r['tagID'])
+        prev = tags.get(k)
+        tags[k] = {
             'station_id': s, 'source': r['station'], 'tag_id': r['tagID'], 'tag': r['tag'], 'species': r['species'] or 'Unknown',
             'bursts': int(num(r['bursts']) or 0), 'hours': int(num(r['hours']) or 0),
             'first': r['first_utc'][:10], 'last': r['last_utc'][:10], 'antennas': r['antennas'],
             'median_sig': num(r.get('median_sig')), 'median_snr': num(r.get('median_snr'))}
+        if prev:   # same tag in a full-history and a recent-only summary: combine the two
+            t = tags[k]
+            t['first'] = min(t['first'], prev['first']); t['last'] = max(t['last'], prev['last'])
+            t['bursts'] = max(t['bursts'], prev['bursts']); t['hours'] = max(t['hours'], prev['hours'])
 write('raw_tags', list(tags.values()))
 
 # ---------------------------------------------------------------- tower noise profiles

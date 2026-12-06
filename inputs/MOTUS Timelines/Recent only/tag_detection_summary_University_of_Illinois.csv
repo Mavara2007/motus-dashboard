@@ -1,0 +1,5 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P935#558:6.7 M.103918,103918,Gray-cheeked Thrush,FALSE,University of Illinois,14,1,2026-05-23 02:38:07,2026-05-23 02:42:08,1,-55.4,7.4
+P1013#539:15.1 M.87501,87501,Brown Thrasher,FALSE,University of Illinois,2710,97,2026-05-26 10:31:49,2026-09-14 03:13:51,"1,2,3,4",-53.6,9.3
+P935#562:6.7 M.103922,103922,Swainson's Thrush,FALSE,University of Illinois,31,1,2026-09-28 06:44:43,2026-09-28 06:49:24,4,-51.6,12
+P787#139:15.1 M.93374,93374,Wood Thrush,FALSE,University of Illinois,3,1,2026-10-05 01:46:02,2026-10-05 01:46:48,1,-49.8,7.3

@@ -1,0 +1,3 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P790#448:14.9 M.84970,84970,Wood Thrush,FALSE,Peabody River King,10,1,2024-09-25 04:35:27,2024-09-25 04:38:11,"1,2",-66.3,13.2
+P792#478:15.7 M.95579,95579,Wood Thrush,FALSE,Peabody River King,4,1,2026-09-29 06:26:29,2026-09-29 06:28:50,4,-70.6,8.5

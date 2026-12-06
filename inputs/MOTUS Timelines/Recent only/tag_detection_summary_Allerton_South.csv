@@ -1,0 +1,6 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P935#565:6.7 M.103925,103925,Ovenbird,FALSE,Allerton South,124,1,2026-10-09 07:30:42,2026-10-09 07:33:43,"1,2,3,4,6",-42.9,19.4
+P935#571:6.7 M.103931,103931,Ovenbird,FALSE,Allerton South,117,1,2026-10-09 10:23:18,2026-10-09 10:26:05,"1,2,3,4,6",-44.6,14.3
+P787#136:15.1 M.93371,93371,Wood Thrush,FALSE,Allerton South,31,1,2026-10-12 00:23:35,2026-10-12 00:29:52,"1,2",-51.1,11.6
+P354#154:12.7 M.109151,109151,Northern Saw-whet Owl,FALSE,Allerton South,8969,24,2026-10-29 03:15:01,2026-11-10 03:28:58,"1,2,3,4,5,6",-54,9.2
+P354#152:12.7 M.109149,109149,Northern Saw-whet Owl,FALSE,Allerton South,2240,14,2026-12-02 02:43:38,2026-12-02 23:00:52,"1,2,3",-53.4,9.8
