@@ -332,6 +332,16 @@ write('coverage', cov); write('station_diag', summ); write('gaps', gaps); write(
 # ---------------------------------------------------------------- assemble the site
 for n in ('stations', 'tags', 'antenna', 'deployments', 'antenna_hw', 'visits', 'basemap'):
     D[n] = load(f'ds_{n}.json')
+# "Last data" = the newest day with data from either source (Motus, or raw files on the shared drive),
+# so stations whose new data hasn't been uploaded to Motus yet don't look silent.
+last_raw = {d['station_id']: d['last_raw'] for d in D['station_diag']}
+for st in D['stations']:
+    st['last_data_motus'] = st.get('last_data')
+    r = last_raw.get(st['station_id'])
+    if r and (not st.get('last_data') or r > st['last_data']):
+        st['last_data'] = r
+    if st.get('last_data'):
+        st['days_since_data'] = (TODAY - dt.date.fromisoformat(st['last_data'])).days
 for f in os.listdir(os.path.join(SITE, 'js')):
     shutil.copy(os.path.join(SITE, 'js', f), os.path.join(OUT, 'js', f))
 html = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()

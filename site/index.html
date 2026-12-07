@@ -86,7 +86,7 @@
       <option value="Yucatán Peninsula (520)">Yucatán Peninsula (#520)</option>
       <option value="Oaxaca, Mexico (1215)">Oaxaca, Mexico (#1215)</option>
     </select></label></div>
-    <p class="mt-take" data-read lang="en"><span class="mt-num" data-draw="kpi" data-key="active" data-source="network_kpis" data-field="active">—</span> of <span class="mt-num" data-draw="kpi" data-key="total" data-source="network_kpis" data-field="total">—</span> registered stations in <span data-draw="kpi" data-key="network" data-source="network_kpis" data-field="network">—</span> are active. The newest data on Motus came from <span data-draw="kpi" data-key="newest_station" data-source="network_kpis" data-field="newest_station">—</span> on <span data-draw="kpi" data-key="newest" data-source="network_kpis" data-field="newest">—</span>, and <span class="mt-num" data-draw="kpi" data-key="silent90" data-source="network_kpis" data-field="silent90">—</span> active stations have sent nothing in more than 90 days.</p>
+    <p class="mt-take" data-read lang="en"><span class="mt-num" data-draw="kpi" data-key="active" data-source="network_kpis" data-field="active">—</span> of <span class="mt-num" data-draw="kpi" data-key="total" data-source="network_kpis" data-field="total">—</span> registered stations in <span data-draw="kpi" data-key="network" data-source="network_kpis" data-field="network">—</span> are active. The newest data (on Motus or in your raw files) came from <span data-draw="kpi" data-key="newest_station" data-source="network_kpis" data-field="newest_station">—</span> on <span data-draw="kpi" data-key="newest" data-source="network_kpis" data-field="newest">—</span>, and <span class="mt-num" data-draw="kpi" data-key="silent90" data-source="network_kpis" data-field="silent90">—</span> active stations have sent nothing in more than 90 days.</p>
   </header>
 
   <section class="mt-kpis" id="kpis">
@@ -108,7 +108,7 @@
     <div class="mt-card mt-kpi" id="kpi-silent">
       <div class="mt-kpi-label">Active but silent &gt; 90 days</div>
       <div class="mt-kpi-value" data-draw="kpi" data-key="silent90" data-source="network_kpis" data-field="silent90">—</div>
-      <div class="mt-kpi-foot">Days since last data reached Motus</div>
+      <div class="mt-kpi-foot">Days since last data, on Motus or in raw files</div>
     </div>
   </section>
 
@@ -124,7 +124,7 @@
           </select></label>
         </div>
       </div>
-      <p class="mt-note">Dot color is time since the station's last data reached Motus; dot size is the number of tagged animals detected. Click a station to see its details.</p>
+      <p class="mt-note">Dot color is time since the station's last data, on Motus or in your raw files; dot size is the number of tagged animals detected. Click a station to see its details.</p>
       <div class="mt-map" data-draw="map" data-source="stations station_freshness basemap"></div>
       <div class="mt-legend">
         <span><i class="mt-sw-ok"></i>Data in last 30 days</span>
@@ -149,7 +149,7 @@
         <div><dt>Receiver serial</dt><dd data-draw="fact" data-key="receiver_serial">—</dd></div>
         <div><dt>Antennas</dt><dd data-draw="fact" data-key="antennas">—</dd></div>
         <div><dt>Station deployed</dt><dd data-draw="fact" data-key="deployed">—</dd></div>
-        <div><dt>Last data on Motus</dt><dd data-draw="fact" data-key="last_data">—</dd></div>
+        <div><dt>Last data (Motus or raw files)</dt><dd data-draw="fact" data-key="last_data">—</dd></div>
         <div><dt>Last tag detection</dt><dd data-draw="fact" data-key="last_tag_detection">—</dd></div>
         <div><dt>Animals detected</dt><dd data-draw="fact" data-key="animals_detected">—</dd></div>
         <div><dt>Species detected</dt><dd data-draw="fact" data-key="species_detected">—</dd></div>
