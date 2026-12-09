@@ -1,0 +1,5 @@
+station,beacon,gaps_ms,bi_s,port,loudest_local_hour,loudest_hour_noise,bursts,first_utc,last_utc,noise_median,noise_p05,noise_p95,signal_median,snr_median,rise_db
+Prairie du Long,TestBeacon#732:5.0,159;156;34,5,1,4,-54.99,20215,2026-11-13 23:28:09,2026-12-05 02:27:50,-55.24,-56.31,-52.58,-32.05,23.35,0.25
+Prairie du Long,TestBeacon#732:5.0,159;156;34,5,2,14,-52.45,25718,2026-11-13 23:28:04,2026-12-05 10:09:12,-53.62,-56.78,-48.39,-26.8,26.29,1.17
+Prairie du Long,TestBeacon#732:5.0,159;156;34,5,3,7,-52.31,16394,2026-11-13 23:28:04,2026-11-25 17:28:46,-52.77,-53.23,-51.56,-41.42,10.77,0.46
+Prairie du Long,TestBeacon#732:5.0,159;156;34,5,4,14,-49.04,19446,2026-11-13 23:28:09,2026-11-26 22:45:15,-53.34,-54.16,-48.9,-37.33,15.76,4.3
