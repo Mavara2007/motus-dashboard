@@ -25,6 +25,32 @@ csv.field_size_limit(10**8)
 
 def load(name): return json.load(open(os.path.join(DATA, name)))
 
+# ---------------------------------------------------------------- station details + field visits from the workbooks
+# The daily task copies the two master metadata workbooks from the shared drive into inputs/metadata.
+# When they are there, station details and the visit log are rebuilt from them (and the Motus copies
+# in data/motus_raw); otherwise the stored data/ds_stations.json and data/ds_visits.json are used.
+META = os.path.join(INP, 'metadata')
+WB_IL = os.path.join(META, 'Illinois Motus Master Metadata.xlsx')
+WB_OUT = os.path.join(META, 'Outside Illinois Motus Master Metadata.xlsx')
+if os.path.exists(WB_IL) and os.path.exists(WB_OUT):
+    import subprocess, sys, tempfile
+    try:
+        import openpyxl  # noqa: F401
+    except ImportError:   # needed to read the workbooks; installed on first use
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'], check=True)
+    tmp = tempfile.mkdtemp()
+    for f in os.listdir(os.path.join(DATA, 'motus_raw')):
+        shutil.copy(os.path.join(DATA, 'motus_raw', f), tmp)
+    shutil.copy(os.path.join(DATA, 'motus_antenna_raw.txt'), tmp)
+    here = os.path.join(ROOT, 'build', 'metadata')
+    run = lambda *a: subprocess.run([sys.executable, os.path.join(here, a[0]), *a[1:]], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    run('extract.py', WB_IL, WB_OUT, 'stations.json')
+    run('build_data.py', 'stations.json', 'motus_stations.json', 'motus_visits.json')
+    run('build_motus.py')
+    for n in ('ds_stations.json', 'ds_visits.json'):
+        shutil.copy(os.path.join(tmp, n), os.path.join(DATA, n))
+    print('station details and visits rebuilt from the metadata workbooks')
+
 # ----------------------------------------------------------------------------------------------
 # Station names in pipeline file names -> Motus station IDs. Add a line here for a new station.
 MAP = [
@@ -208,6 +234,21 @@ EXTRA = {'PhillipsTract_20260922': ('15483', 'Site photo'),
          'SG-436FRPI3188D-2024 Illinois Motus, Illinois Ozarks': ('13937', 'Motus diagnostic plot')}
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'photos')); os.makedirs(os.path.join(OUT, 'js'))
+def _n(x): return re.sub(r'[^a-z0-9]', '', (x or '').lower())
+_NAMES = []
+for _st in load('ds_stations.json'):
+    for _nm in (_st.get('station'), _st.get('field_site')):
+        if _nm and len(_n(_nm)) >= 4: _NAMES.append((_n(_nm), _st['station_id']))
+_NAMES.sort(key=lambda t: -len(t[0]))
+def name_to_sid(text):
+    t = _n(re.sub(r'(IMG|DSC|PXL)_?\d+', '', text or ''))
+    if len(t) < 4: return None
+    for nm, sid in _NAMES:            # exact name
+        if t == nm: return sid
+    for nm, sid in _NAMES:            # name followed by a number or words ("Allerton South 2"); longest first
+        if t.startswith(nm): return sid
+    hits = {sid for nm, sid in _NAMES if nm.startswith(t)}   # shortened name ("SiloamSpring"), if unambiguous
+    return hits.pop() if len(hits) == 1 else None
 photos = []; seen = set()
 pcsv = os.path.join(INP, 'photos.csv')
 prow = list(csv.DictReader(open(pcsv, encoding='utf-8-sig'))) if os.path.exists(pcsv) else []
@@ -223,6 +264,11 @@ for r in prow:
     elif 'Tower Pictures' in p:
         key = re.sub(r'\s*\(\d+\)$|\d+$', '', base).strip()
         sid = PICS.get(base) or PICS.get(key); kind = 'Site photo'
+        if not sid:   # otherwise match the file name, or its subfolder, to a station or field-site name
+            sub = parts[parts.index('Tower Pictures') + 1:-1] if 'Tower Pictures' in parts else []
+            for cand in [key] + sub[::-1]:
+                sid = name_to_sid(cand)
+                if sid: break
     elif 'Motus Diagnostic Plots' in p:
         sid = PLOT.get(base.rsplit('_', 1)[0]); kind = 'Motus diagnostic plot'
     elif parts[2] == 'Unsorted' or 'Kennekuk 7' in p:

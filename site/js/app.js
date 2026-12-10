@@ -183,10 +183,13 @@ dash.draw('map', (el) => {
   const svg = d3.create('svg').attr('class', 'mt-svg').attr('width', W).attr('height', H).attr('role', 'img')
     .attr('aria-label', 'Map of Motus stations colored by time since last data');
   svg.append('defs').append('clipPath').attr('id', 'mt-mapclip').append('rect').attr('width', W).attr('height', H);
-  svg.append('g').attr('clip-path', 'url(#mt-mapclip)').selectAll('path').data(bm.data.features).join('path').attr('d', path)
+  const clipG = svg.append('g').attr('clip-path', 'url(#mt-mapclip)');
+  const zg = clipG.append('g').attr('class', 'mt-zoomg');
+  zg.append('g').selectAll('path').data(bm.data.features).join('path').attr('d', path)
+    .attr('vector-effect', 'non-scaling-stroke')
     .style('fill', 'var(--color-bg)')
     .style('stroke', 'var(--cds-chart-axis)').style('stroke-width', (d) => d.properties.kind === 'country' ? 0.9 : 0.5);
-  svg.append('g').selectAll('text').data(bm.data.features.filter((f) => f.properties.kind !== 'state' || ['Minnesota', 'Ohio', 'Texas', 'Florida', 'Arkansas', 'Tennessee'].includes(f.properties.name))).join('text').attr('class', 'mt-bml')
+  zg.append('g').selectAll('text').data(bm.data.features.filter((f) => f.properties.kind !== 'state' || ['Minnesota', 'Ohio', 'Texas', 'Florida', 'Arkansas', 'Tennessee'].includes(f.properties.name))).join('text').attr('class', 'mt-bml')
     .attr('x', (d) => path.centroid(d)[0]).attr('y', (d) => path.centroid(d)[1]).attr('text-anchor', 'middle')
     .style('opacity', (d) => { const c = path.centroid(d); return c[0] > 20 && c[0] < W - 20 && c[1] > 12 && c[1] < H - 8 ? 0.7 : 0; })
     .text((d) => d.properties.name);
@@ -194,7 +197,7 @@ dash.draw('map', (el) => {
   const r = d3.scaleSqrt().domain([0, maxA]).range([4, 15]);
   const tip = MT.tip(el);
   const sorted = [...rows].sort((a, b) => b.animals_detected - a.animals_detected);
-  const g = svg.append('g');
+  const g = zg.append('g');
   g.selectAll('circle').data(sorted).join('circle')
     .attr('cx', (d) => proj([d.lon, d.lat])[0]).attr('cy', (d) => proj([d.lon, d.lat])[1])
     .attr('r', (d) => r(d.animals_detected))
@@ -211,17 +214,59 @@ dash.draw('map', (el) => {
     })
     .on('mouseleave', () => tip.hide())
     .on('click', (ev, d) => MT.select(d.station_id));
+  // station names, shown once zoomed in far enough to read them
+  const lab = zg.append('g').attr('class', 'mt-stlabels').style('pointer-events', 'none').style('display', 'none');
+  lab.selectAll('text').data(sorted.filter((d) => d.station_id !== MT.sel)).join('text')
+    .attr('class', 'mt-stlabel').style('fill', 'var(--color-fg)').style('paint-order', 'stroke').style('stroke', 'var(--color-panel)')
+    .text((d) => d.station);
   const sel = rows.find((d) => d.station_id === MT.sel);
   if (sel) {
     const p = proj([sel.lon, sel.lat]);
     const right = p[0] < W * 0.6;
-    svg.append('text').attr('class', 'mt-sellabel').attr('x', right ? p[0] + r(sel.animals_detected) + 4 : p[0] - r(sel.animals_detected) - 4).attr('y', p[1] + 4)
+    zg.append('text').attr('class', 'mt-sellabel').attr('x', right ? p[0] + r(sel.animals_detected) + 4 : p[0] - r(sel.animals_detected) - 4).attr('y', p[1] + 4)
       .attr('text-anchor', right ? 'start' : 'end')
       .style('fill', 'var(--color-fg)').style('font-weight', 600).style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).text(sel.station);
   }
-  el.replaceChildren(svg.node(), el.querySelector('.mt-tip') || document.createElement('span'));
+  // ---- zoom and pan (scroll wheel / pinch / drag, or the + − buttons) ----
+  const zkey = [MT.network, MT.status, MT.showTest, W].join('|');
+  if (MT.mapZoomKey !== zkey) { MT.mapZoom = d3.zoomIdentity; MT.mapZoomKey = zkey; }
+  const applyZoom = (t) => {
+    zg.attr('transform', t);
+    const k = t.k;
+    g.selectAll('circle').attr('r', (d) => r(d.animals_detected) / Math.sqrt(k))
+      .style('stroke-width', (d) => (d.station_id === MT.sel ? 2.5 : 1.2) / k);
+    zg.selectAll('text').style('font-size', (11 / k) + 'px');
+    zg.selectAll('.mt-sellabel').style('stroke-width', 3 / k)
+      .attr('x', function () { const d = sel; if (!d) return null; const p = proj([d.lon, d.lat]); const rr = r(d.animals_detected) / Math.sqrt(k) + 4 / k; return this.getAttribute('text-anchor') === 'end' ? p[0] - rr : p[0] + rr; })
+      .attr('y', () => sel ? proj([sel.lon, sel.lat])[1] + 4 / k : null);
+    zg.selectAll('.mt-bml').style('display', k > 3 ? 'none' : null);
+    lab.style('display', k >= 4 ? null : 'none');
+    if (k >= 4) {
+      lab.selectAll('text').style('display', null).style('stroke-width', 3 / k)
+        .attr('x', (d) => proj([d.lon, d.lat])[0] + r(d.animals_detected) / Math.sqrt(k) + 3 / k)
+        .attr('y', (d) => proj([d.lon, d.lat])[1] + 4 / k);
+      MT.declutter([...lab.node().querySelectorAll('text')], svg.node().querySelector('.mt-sellabel'));
+    }
+  };
+  const zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[0, 0], [W, H]]).extent([[0, 0], [W, H]])
+    .on('zoom', (ev) => { MT.mapZoom = ev.transform; applyZoom(ev.transform); });
+  svg.call(zoom).on('dblclick.zoom', null);
+  svg.call(zoom.transform, MT.mapZoom);
+  const ctl = document.createElement('div');
+  ctl.className = 'mt-zoomctl';
+  ctl.style.cssText = 'position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:2';
+  const btn = (label, title, fn) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title);
+    b.style.cssText = 'width:28px;height:28px;border-radius:6px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);font:600 15px/1 var(--font-anthropic-sans);cursor:pointer;padding:0';
+    b.addEventListener('click', fn); ctl.appendChild(b);
+  };
+  btn('+', 'Zoom in', () => svg.transition().duration(250).call(zoom.scaleBy, 2));
+  btn('−', 'Zoom out', () => svg.transition().duration(250).call(zoom.scaleBy, 0.5));
+  btn('⟲', 'Reset zoom', () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
+  el.style.position = 'relative';
+  el.replaceChildren(svg.node(), ctl, el.querySelector('.mt-tip') || document.createElement('span'));
   const sl = svg.node().querySelector('.mt-sellabel');
-  MT.declutter([...svg.node().querySelectorAll('.mt-bml')], sl);
+  if (MT.mapZoom.k === 1) MT.declutter([...svg.node().querySelectorAll('.mt-bml')], sl);
 });
 
 dash.draw('antenna-chart', (el) => {
