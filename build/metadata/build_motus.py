@@ -104,7 +104,15 @@ for f in field_st:
 NETWORK = {'354': 'Illinois (354)', '934': 'Northern Wisconsin (934)', '520': 'Yucatán Peninsula (520)', '1215': 'Oaxaca, Mexico (1215)'}
 today = datetime.date(2026, 12, 2)
 stations = []
+# A pending (unregistered) entry sitting on top of a registered station is the same tower under a
+# provisional name (e.g. "Mechanicsburg" = Buffalo, 15453): leave it out.
+def _near(a, b):
+    try: return abs(float(a['lat']) - float(b['lat'])) < 0.005 and abs(float(a['lon']) - float(b['lon'])) < 0.005
+    except (TypeError, ValueError): return False
+_registered = [x for x in st_raw if x['id']]
 for s in st_raw:
+    if not s['id'] and any(_near(s, r) for r in _registered):
+        continue
     sid = s['id'] or 'pending-' + norm(s['name'])
     f = field_by_motus.get(s['id'], {})
     last = s['recent'][:10] if s['recent'] else None

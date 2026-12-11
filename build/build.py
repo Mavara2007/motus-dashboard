@@ -381,7 +381,14 @@ for n in ('stations', 'tags', 'antenna', 'deployments', 'antenna_hw', 'visits', 
 # "Last data" = the newest day with data from either source (Motus, or raw files on the shared drive),
 # so stations whose new data hasn't been uploaded to Motus yet don't look silent.
 last_raw = {d['station_id']: d['last_raw'] for d in D['station_diag']}
+# Stations that are running but whose current receiver isn't registered on Motus yet, so Motus lists
+# them as inactive. Remove a line once the deployment is registered on Motus.
+STATUS_OVERRIDE = {
+    '10576': 'Active',   # Banner Marsh West: receiver redeployed Mar 2026 after flooding; not yet on Motus
+}
 for st in D['stations']:
+    if st['station_id'] in STATUS_OVERRIDE:
+        st['status_motus'] = st['status']; st['status'] = STATUS_OVERRIDE[st['station_id']]
     st['last_data_motus'] = st.get('last_data')
     r = last_raw.get(st['station_id'])
     if r and (not st.get('last_data') or r > st['last_data']):
