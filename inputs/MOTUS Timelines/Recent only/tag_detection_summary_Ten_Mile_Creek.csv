@@ -1,0 +1,4 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P791#384.1:15.1 M.88609,88609,Wood Thrush,FALSE,Ten Mile Creek,32,2,2024-09-23 02:57:57,2024-09-23 03:03:44,"1,2,3,4",-68.2,12
+P792#583:15.1 M.88679,88679,Wood Thrush,FALSE,Ten Mile Creek,29,1,2024-09-25 08:47:59,2024-09-25 08:55:17,"3,4",-68.9,12
+P787#173:14.9 M.84759,84759,Wood Thrush,FALSE,Ten Mile Creek,4,2,2024-10-08 01:59:53,2024-10-08 02:00:52,4,-70.6,8.3

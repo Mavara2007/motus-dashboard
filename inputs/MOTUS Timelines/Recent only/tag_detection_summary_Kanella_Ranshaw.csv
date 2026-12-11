@@ -1,0 +1,2 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P787#535.1:15.1 M.87497,87497,Wood Thrush,FALSE,Kanella Ranshaw,5,1,2026-05-04 02:41:38,2026-05-04 02:42:23,"2,3",-48.1,16

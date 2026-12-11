@@ -1,0 +1,2 @@
+tag,tagID,species,beacon,station,bursts,hours,first_utc,last_utc,antennas,median_sig,median_snr
+P935#613:6.7 M.103721,103721,Veery,FALSE,Buffalo,15,1,2026-09-10 10:15:46,2026-09-10 10:17:26,"1,2",-45.8,12
