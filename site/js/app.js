@@ -193,8 +193,7 @@ dash.draw('map', (el) => {
     .attr('x', (d) => path.centroid(d)[0]).attr('y', (d) => path.centroid(d)[1]).attr('text-anchor', 'middle')
     .style('opacity', (d) => { const c = path.centroid(d); return c[0] > 20 && c[0] < W - 20 && c[1] > 12 && c[1] < H - 8 ? 0.7 : 0; })
     .text((d) => d.properties.name);
-  const maxA = d3.max(st.data, (d) => d.animals_detected) || 1;
-  const r = d3.scaleSqrt().domain([0, maxA]).range([4, 15]);
+  const r = () => 6;   // every station dot is the same size
   const tip = MT.tip(el);
   const sorted = [...rows].sort((a, b) => b.animals_detected - a.animals_detected);
   const g = zg.append('g');
