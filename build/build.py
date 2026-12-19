@@ -76,7 +76,7 @@ MAP = [
  (r'University_of_Illinois', '11643'), (r'Warren', '13830'), (r'WayneFitzgerrell', '14082'),
  (r'Woodford', '15520'), (r'Prairie_du_Long', '16554'), (r'Rancho_Tabasco', '15994'),
  (r'Celestun', '12847'), (r'Chicxulub', '15362'), (r'Dzilam', '15366'), (r'El_Cuyo', '12851'),
- (r'Holbox', '15368'), (r'Isla_Contoy', '12849'), (r'Rio_Lagartos', '12978'), (r'Sisal', '15344'),
+ (r'Hindsboro', '16512'), (r'Holbox', '15368'), (r'Isla_Contoy', '12849'), (r'Rio_Lagartos', '12978'), (r'Sisal', '15344'),
  (r'Clinton_Lake', None), (r'Orr_Center', None), (r'Homer_Glen', None), (r'Forest_Glen', None),
  (r'Chad', '10469'), (r'Pumphouse', '12245'), (r'Swan_Bay', '12309'), (r'Cedar_Grove', None),
 ]
