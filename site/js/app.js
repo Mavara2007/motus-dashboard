@@ -169,7 +169,7 @@ dash.draw('map', (el) => {
   if (st.status === 'error' || bm.status === 'error') { MT.empty(el, 'The station map could not load.'); return; }
   if (st.status !== 'ok' || bm.status !== 'ok') { el.replaceChildren(); return; }
   const fr = MT.freshMap();
-  const rows = MT.filtered(st.data);
+  const rows = MT.filtered(st.data).filter((s) => s.status === 'Active');   // inactive stations are left off the map
   const W = el.clientWidth || 360;
   const H = Math.max(380, Math.min(640, Math.round(W * 1.25)));
   if (!rows.length) { MT.empty(el, 'No stations match these filters.'); return; }
